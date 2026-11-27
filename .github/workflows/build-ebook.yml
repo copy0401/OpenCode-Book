@@ -1,0 +1,20 @@
+name: Build EPUB
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Install Pandoc
+        run: sudo apt-get install pandoc
+      - name: Build EPUB
+        run: |
+          pandoc -o OpenCode-Book.epub \
+            --toc \
+            --split-level=2 \
+            ZH/*.md
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: OpenCode-Book-EPUB
+          path: OpenCode-Book.epub
