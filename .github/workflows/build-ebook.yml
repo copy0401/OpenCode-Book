@@ -3,7 +3,7 @@ name: Build EPUB
 on:
   push:
     branches: [main]
-  workflow_dispatch:
+  workflow_dispatch:   # 支持在 Actions 页面手动触发
 
 jobs:
   build:
@@ -21,20 +21,25 @@ jobs:
       - name: Debug - List Markdown files
         run: |
           echo "Working directory: $(pwd)"
+          echo "--- ZH/ 下所有 .md 文件（按路径排序）---"
           find ./ZH -type f -name "*.md" | sort
 
       - name: Build EPUB
         run: |
-          MD_FILES=$(find ./ZH -type f -name "*.md" -not -name "README.md" | sort)
-          
+          # 递归查找 ZH/ 下所有 .md，排除 README 等说明文件，按路径排序
+          MD_FILES=$(find ./ZH -type f -name "*.md" \
+            -not -name "README.md" \
+            -not -name "CONTRIBUTING.md" \
+            | sort)
+
           if [ -z "$MD_FILES" ]; then
-            echo "❌ No .md files found under ZH/"
+            echo "❌ 在 ./ZH 下没有找到任何 .md 文件"
             exit 1
           fi
-          
-          echo "Building EPUB from:"
+
+          echo "即将用于构建的文件："
           echo "$MD_FILES"
-          
+
           pandoc -o OpenCode-Book-ZH.epub \
             --toc \
             --toc-depth=2 \
@@ -43,6 +48,9 @@ jobs:
             --metadata author="0xtresser" \
             --metadata lang="zh-CN" \
             $MD_FILES
+
+          echo "✅ 构建完成，文件大小："
+          ls -lh OpenCode-Book-ZH.epub
 
       - name: Upload EPUB artifact
         uses: actions/upload-artifact@v4
